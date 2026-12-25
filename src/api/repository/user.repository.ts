@@ -86,4 +86,33 @@ export class UserRepository {
       )
       .run(sid_hash, id, ip, ua, Number(Math.floor(expires_ms / 1000)), 0);
   }
+  selectSession({ sid_hash }: { sid_hash: Buffer }) {
+    return this.db
+      .prepare(
+        /*SQL */ `
+    
+      SELECT "u"."name","u"."email","s"."revoked","s"."expires_ms" FROM "sessions" AS "s" INNER JOIN "users" AS "u"
+      ON "s"."user_id" = "u"."id" WHERE "s"."sid_hash" = ?
+      
+    `,
+      )
+      .get(sid_hash) as {
+      name: string;
+      email: string;
+      revoked: number;
+      expires_ms: number;
+    };
+  }
+  revokedSession({ sid_hash }: { sid_hash: Buffer }) {
+    return this.db
+      .prepare(
+        /*SQL */ `
+    
+      UPDATE "sessions" SET "revoked" = 1
+      WHERE "sid_hash" = ?
+      
+    `,
+      )
+      .run(sid_hash);
+  }
 }
