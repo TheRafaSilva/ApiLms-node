@@ -4,12 +4,17 @@ import { db } from "./api/database/database.ts";
 import { UserRepository } from "./api/repository/user.repository.ts";
 import { AuthMiddleware } from "./middlewares/auth.middlewate.ts";
 import type { Context } from "hono/jsx";
+import { LmsRepository } from "./api/repository/lms.repository.ts";
+import { LmsController } from "./api/controller/lms.controller.ts";
 
 const app = new Hono();
 
 db;
 app.use("/auth/session", AuthMiddleware);
+app.use("/lms/course", AuthMiddleware);
 new UserRepository(db);
+new LmsRepository(db);
 new UserController(app).routes();
+new LmsController(app).routes();
 
 export default app;
