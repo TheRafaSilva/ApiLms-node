@@ -31,6 +31,7 @@ export async function AuthMiddleware(c: Context, next: Next) {
   c.set("users", {
     name: session.name,
     email: session.email,
+    role: session.role,
   });
 
   await next();

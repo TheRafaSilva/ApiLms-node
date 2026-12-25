@@ -91,7 +91,7 @@ export class UserRepository {
       .prepare(
         /*SQL */ `
     
-      SELECT "u"."name","u"."email","s"."revoked","s"."expires_ms" FROM "sessions" AS "s" INNER JOIN "users" AS "u"
+      SELECT "u"."name","u"."email","s"."revoked","s"."expires_ms","u"."role" FROM "sessions" AS "s" INNER JOIN "users" AS "u"
       ON "s"."user_id" = "u"."id" WHERE "s"."sid_hash" = ?
       
     `,
@@ -101,6 +101,7 @@ export class UserRepository {
       email: string;
       revoked: number;
       expires_ms: number;
+      role: string;
     };
   }
   revokedSession({ sid_hash }: { sid_hash: Buffer }) {
