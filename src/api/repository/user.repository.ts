@@ -35,4 +35,55 @@ export class UserRepository {
       )
       .run(name, username, email, password_hash, role);
   }
+  selectUser({
+    email,
+    password_hash,
+  }: {
+    email: string;
+    password_hash: string;
+  }) {
+    return this.db
+      .prepare(
+        /*SQL */ `
+    
+        SELECT "id","email","password_hash" FROM "users" 
+        WHERE "email" = ? AND "password_hash" = ? 
+        
+    `,
+      )
+      .get(email, password_hash) as {
+      id: number;
+      email: string;
+      password_hash: string;
+    };
+  }
+  inserSession({
+    sid_hash,
+    id,
+    ip,
+    ua,
+    expires_ms,
+  }: {
+    sid_hash: Buffer;
+    id: number;
+    ip: string;
+    ua: string;
+    expires_ms: number;
+  }) {
+    return this.db
+      .prepare(
+        /*SQL */ `
+  
+        INSERT OR IGNORE INTO "sessions" (
+            "sid_hash","user_id",
+            "ip","ua","expires_ms","revoked"
+        )
+        VALUES (
+            ?,?,?,?,?,?
+        )
+        
+    `,
+      )
+      .run(sid_hash, id, ip, ua, Number(Math.floor(expires_ms / 1000)), 0);
+  }
 }
