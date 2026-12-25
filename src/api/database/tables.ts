@@ -48,7 +48,7 @@ export const tables = /*SQL */ `
         FOREIGN KEY ("lesson_id") REFERENCES "lessons" ("id")
     )STRICT;
     CREATE TABLE IF NOT EXISTS "sessions" (
-        "id" INTEGER PRIMARY KEY,
+        "sid_hash" BLOB NOT NULL,
         "user_id" INTEGER NOT NULL,
         "ip" TEXT NOT NULL,
         "ua" TEXT NOT NULL,
