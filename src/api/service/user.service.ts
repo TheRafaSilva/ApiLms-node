@@ -2,6 +2,7 @@ import type { Context } from "hono";
 import { UserRepository } from "../repository/user.repository.ts";
 import { db } from "../database/database.ts";
 import { HashedLogin, randomBytesSync } from "../utils/createHash.ts";
+import type { use } from "hono/jsx";
 
 export class UserService {
   query = new UserRepository(db);
@@ -47,6 +48,7 @@ export class UserService {
       const random = (await randomBytesSync(32)).toString("base64url");
       const hash = await new HashedLogin(random).sid_hash();
 
+      console.log(random);
       const insertSession = this.query.inserSession({
         sid_hash: hash,
         id: selectUser.id,
@@ -54,10 +56,13 @@ export class UserService {
         ua: "Browses",
         expires_ms: data,
       });
-      console.log(hash);
-
       c.status(201);
       return c.json({ message: "Login feito" });
+    },
+    getLogin: async (c: Context) => {
+      const user = c.get("users");
+
+      return c.json({ user });
     },
   };
 }
