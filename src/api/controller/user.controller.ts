@@ -8,6 +8,6 @@ export class UserController {
   }
 
   routes() {
-    this.app.get("/auth", this.service.routes.getTest);
+    this.app.post("/auth/user", this.service.routes.postUser);
   }
 }
