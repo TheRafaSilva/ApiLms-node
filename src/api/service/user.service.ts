@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 import { UserRepository } from "../repository/user.repository.ts";
 import { db } from "../database/database.ts";
+import { HashedLogin, randomBytesSync } from "../utils/createHash.ts";
 
 export class UserService {
   query = new UserRepository(db);
@@ -27,6 +28,36 @@ export class UserService {
       }
 
       return c.json({ message: "Usuário criado com sucesso" });
+    },
+    postLogin: async (c: Context) => {
+      const { email, password }: Record<string, string> = await c.req.json();
+
+      const selectUser = this.query.selectUser({
+        email,
+        password_hash: password,
+      });
+
+      if (!selectUser) {
+        c.status(404);
+        return c.json({ message: "Dados incorretos" });
+      }
+
+      const data = Date.now() + 60 * 60 * 24 * 15 * 1000;
+
+      const random = (await randomBytesSync(32)).toString("base64url");
+      const hash = await new HashedLogin(random).sid_hash();
+
+      const insertSession = this.query.inserSession({
+        sid_hash: hash,
+        id: selectUser.id,
+        ip: "127.0.0.1",
+        ua: "Browses",
+        expires_ms: data,
+      });
+      console.log(hash);
+
+      c.status(201);
+      return c.json({ message: "Login feito" });
     },
   };
 }

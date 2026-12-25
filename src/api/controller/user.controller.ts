@@ -9,5 +9,6 @@ export class UserController {
 
   routes() {
     this.app.post("/auth/user", this.service.routes.postUser);
+    this.app.post("/auth/login", this.service.routes.postLogin);
   }
 }
