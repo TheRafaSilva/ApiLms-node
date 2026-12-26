@@ -10,5 +10,6 @@ export class LmsController {
 
   routes() {
     this.app.post("/lms/course", this.service.routes.postCourse);
+    this.app.post("/lms/lesson/:slug", this.service.routes.postLesson);
   }
 }
