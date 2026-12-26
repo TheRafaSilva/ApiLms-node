@@ -57,6 +57,17 @@ export class UserRepository {
       password_hash: string;
     };
   }
+  selectUserKey({ key, value }: { key: string; value: string }) {
+    return this.db
+      .prepare(
+        /*SQL */ `
+    
+      SELECT "id","password_hash"  FROM "users" WHERE ${key} = ?
+      
+    `,
+      )
+      .get(value) as { password_hash: string };
+  }
   inserSession({
     sid_hash,
     id,

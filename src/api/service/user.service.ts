@@ -2,9 +2,11 @@ import type { Context } from "hono";
 import { UserRepository } from "../repository/user.repository.ts";
 import { db } from "../database/database.ts";
 import { HashedLogin, randomBytesSync } from "../utils/createHash.ts";
-import type { use } from "hono/jsx";
+import { use } from "hono/jsx";
+import { PasswordCripted } from "../../utils/passwordCripted.ts";
 
 export class UserService {
+  pass = new PasswordCripted();
   query = new UserRepository(db);
   routes = {
     postUser: async (c: Context) => {
@@ -15,12 +17,14 @@ export class UserService {
         return c.json({ message: "Dados incompletos" });
       }
 
+      const hashed = await this.pass.hash(password);
+
       const { changes } = this.query.insertUser({
         name,
         username,
         email,
-        password_hash: password,
-        role: "admin",
+        password_hash: hashed,
+        role: "user",
       });
 
       if (!changes) {
@@ -33,10 +37,22 @@ export class UserService {
     postLogin: async (c: Context) => {
       const { email, password }: Record<string, string> = await c.req.json();
 
+      const user = this.query.selectUserKey({ key: "email", value: email });
+
+      // console.log(selectUser);
+      const isTruePass = this.pass.verify({
+        hash: user.password_hash,
+        pass: password,
+      });
+
       const selectUser = this.query.selectUser({
         email,
-        password_hash: password,
+        password_hash: user.password_hash,
       });
+      if (!isTruePass) {
+        c.status(201);
+        return c.json({ message: "Dados incorretos" });
+      }
 
       if (!selectUser) {
         c.status(404);
@@ -48,7 +64,6 @@ export class UserService {
       const random = (await randomBytesSync(32)).toString("base64url");
       const hash = await new HashedLogin(random).sid_hash();
 
-      console.log(random);
       const insertSession = this.query.inserSession({
         sid_hash: hash,
         id: selectUser.id,
