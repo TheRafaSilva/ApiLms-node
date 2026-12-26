@@ -118,4 +118,21 @@ export class LmsRepository {
       )
       .get(slug) as { id: number };
   }
+  selectCourses() {
+    return this.db
+      .prepare(
+        /*SQL */ `
+    
+      SELECT "slug","name","description","lessons","hours" FROM "courses"
+      
+    `,
+      )
+      .get() as {
+      slug: string;
+      name: string;
+      description: string;
+      lessons: number;
+      hours: number;
+    };
+  }
 }
