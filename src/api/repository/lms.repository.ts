@@ -127,12 +127,32 @@ export class LmsRepository {
       
     `,
       )
-      .get() as {
+      .all() as {
       slug: string;
       name: string;
       description: string;
       lessons: number;
       hours: number;
-    };
+    }[];
+  }
+  selectLessons({ course_slug }: { course_slug: string }) {
+    return (
+      (this.db
+        .prepare(
+          /*SQL */ `
+    
+      SELECT "l"."slug","l"."name","l"."description","l"."seconds","l"."free" FROM "lessons" AS "l"
+       INNER JOIN "courses" AS "c" ON "l"."course_id" = "c"."id" WHERE "c"."slug" = ?
+      
+    `,
+        )
+        .all(course_slug) as {
+        slug: string;
+        name: string;
+        description: string;
+        seconds: number;
+        free: number;
+      }[]) || undefined
+    );
   }
 }

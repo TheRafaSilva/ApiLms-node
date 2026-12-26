@@ -15,6 +15,6 @@ export class LmsController {
       "/lms/lesson/completed/:slug",
       this.service.routes.postCompleteLesson,
     );
-    this.app.get("/lms/courses", this.service.routes.getCourses);
+    this.app.get("/lms/lessons/:courseSlug", this.service.routes.getLessons);
   }
 }
