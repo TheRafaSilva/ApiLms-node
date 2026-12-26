@@ -155,4 +155,24 @@ export class LmsRepository {
       }[]) || undefined
     );
   }
+  selectLessonsCompleted({ course_id }: { course_id: number }) {
+    return (
+      (this.db
+        .prepare(
+          /*SQL */ `
+    
+      SELECT "l"."slug","l"."name","l"."description" FROM "lessons_completed" AS "lc" INNER JOIN "lessons" AS "l" 
+      ON "lc"."lesson_id" = "l"."id"
+      INNER JOIN "courses" AS "c" 
+       WHERE "l"."course_id" = ?
+       
+    `,
+        )
+        .all(course_id) as {
+        slug: string;
+        name: string;
+        description: string;
+      }[]) || undefined
+    );
+  }
 }
