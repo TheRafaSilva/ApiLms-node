@@ -39,10 +39,51 @@ export class LmsRepository {
       .prepare(
         /*SQL */ `
     
-      SELECT "slug" FROM "courses" WHERE "slug" = ?
+      SELECT "slug","id" FROM "courses" WHERE "slug" = ?
       
     `,
       )
-      .get(slug) as { slug: string };
+      .get(slug) as { slug: string; id: number };
+  }
+  inserLesson({
+    slug,
+    name,
+    description,
+    lesson_id,
+    seconds,
+    free,
+  }: {
+    slug: string;
+    name: string;
+    description: string;
+    lesson_id: number;
+    seconds: number;
+    free: number;
+  }) {
+    return this.db
+      .prepare(
+        /*SQL */ `
+    
+      INSERT OR IGNORE INTO "lessons" (
+        "slug","name","description",
+        "course_id","seconds","free"
+      )VALUES(
+        ?,?,?,?,?,?
+      )
+      
+    `,
+      )
+      .run(slug, name, description, lesson_id, seconds, free);
+  }
+  selectLesson({ slugLesson }: { slugLesson: string }) {
+    return this.db
+      .prepare(
+        /*SQL */ `
+    
+      SELECT "slug" FROM "lessons" WHERE "slug" = ?
+      
+    `,
+      )
+      .get(slugLesson) as { slug: string };
   }
 }
