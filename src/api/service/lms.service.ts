@@ -133,5 +133,11 @@ export class LmsService {
       c.status(200);
       return c.json({ course });
     },
+    getCourses: async (c: Context) => {
+      const courses = this.query.selectCourses();
+
+      c.status(200);
+      return c.json({ courses });
+    },
   };
 }
