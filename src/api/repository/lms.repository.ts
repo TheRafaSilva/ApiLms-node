@@ -86,4 +86,36 @@ export class LmsRepository {
       )
       .get(slugLesson) as { slug: string };
   }
+  inserLessonCompleted({
+    user_id,
+    lesson_id,
+  }: {
+    user_id: number;
+    lesson_id: number;
+  }) {
+    return this.db
+      .prepare(
+        /*SQL */ `
+    
+      INSERT OR IGNORE INTO "lessons_completed" (
+        "user_id","lesson_id"
+      )VALUES (
+        ?,?
+      )
+      
+    `,
+      )
+      .run(user_id, lesson_id);
+  }
+  selectLessonSlug({ slug }: { slug: string }) {
+    return this.db
+      .prepare(
+        /*SQL */ `
+    
+      SELECT "id" FROM "lessons" WHERE "slug" = ?
+      
+    `,
+      )
+      .get(slug) as { id: number };
+  }
 }

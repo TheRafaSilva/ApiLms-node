@@ -91,12 +91,13 @@ export class UserRepository {
       .prepare(
         /*SQL */ `
     
-      SELECT "u"."name","u"."email","s"."revoked","s"."expires_ms","u"."role" FROM "sessions" AS "s" INNER JOIN "users" AS "u"
+      SELECT "u"."id","u"."name","u"."email","s"."revoked","s"."expires_ms","u"."role" FROM "sessions" AS "s" INNER JOIN "users" AS "u"
       ON "s"."user_id" = "u"."id" WHERE "s"."sid_hash" = ?
       
     `,
       )
       .get(sid_hash) as {
+      id: number;
       name: string;
       email: string;
       revoked: number;
