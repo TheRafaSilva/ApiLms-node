@@ -117,8 +117,18 @@ export class LmsService {
       c.status(201);
       return c.json({ message: "Aula completada" });
     },
-    getCourses: async (c: Context) => {
-      const course = this.query.selectCourses();
+    getLessons: async (c: Context) => {
+      const slug = c.req.param("courseSlug");
+      if (!slug) {
+        c.status(404);
+        return c.json({ message: "Forneça o slug do curso" });
+      }
+      const course = this.query.selectLessons({ course_slug: slug });
+
+      if (!course) {
+        c.status(404);
+        return c.json({ message: "Aulas não encontradas" });
+      }
 
       c.status(200);
       return c.json({ course });
