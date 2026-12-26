@@ -139,5 +139,29 @@ export class LmsService {
       c.status(200);
       return c.json({ courses });
     },
+    getCompletedLessons: async (c: Context) => {
+      const slug = c.req.param("courseSlug");
+      if (!slug) {
+        c.status(404);
+        return c.json({ message: "Forneça um slug" });
+      }
+      const course = this.query.selectCourseSlug({ slug });
+
+      if (!course) {
+        c.status(404);
+        return c.json({ message: "Nenhum curso encontrado" });
+      }
+      const completed = this.query.selectLessonsCompleted({
+        course_id: course.id,
+      });
+
+      if (!completed) {
+        c.status(500);
+        return c.json({ message: "Erro ao pegar aulas completadas" });
+      }
+
+      c.status(200);
+      return c.json({ completed });
+    },
   };
 }
