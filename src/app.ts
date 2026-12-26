@@ -12,6 +12,8 @@ const app = new Hono();
 db;
 app.use("/auth/session", AuthMiddleware);
 app.use("/lms/course", AuthMiddleware);
+app.use("/lms/lesson/:slug", AuthMiddleware);
+app.use("/lms/lesson/completed/:slug", AuthMiddleware);
 new UserRepository(db);
 new LmsRepository(db);
 new UserController(app).routes();

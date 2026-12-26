@@ -15,7 +15,12 @@ export async function AuthMiddleware(c: Context, next: Next) {
 
   const session = queery.selectSession({ sid_hash: sessionHash });
 
-  if (session.revoked === 1) {
+  if (!session) {
+    c.status(409);
+    return c.json({ message: "Sessão inválida" });
+  }
+
+  if (session?.revoked === 1) {
     c.status(409);
     return c.json({ message: "Sessão inválida" });
   }
@@ -29,6 +34,7 @@ export async function AuthMiddleware(c: Context, next: Next) {
   }
 
   c.set("users", {
+    id: session.id,
     name: session.name,
     email: session.email,
     role: session.role,

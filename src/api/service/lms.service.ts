@@ -56,6 +56,12 @@ export class LmsService {
         return c.json({ message: "Slug não definido" });
       }
 
+      const user = c.get("users");
+      if (user.role !== "admin") {
+        c.status(401);
+        return c.json({ message: "Usuário não possui autorização" });
+      }
+
       if (free !== 0 && free !== 1) {
         c.status(500);
         return c.json({ message: "O campo free dece ser 0 ou 1" });
@@ -91,6 +97,25 @@ export class LmsService {
 
       c.status(201);
       return c.json({ message: "Aula postada" });
+    },
+    postCompleteLesson: async (c: Context) => {
+      const slugLesson = c.req.param("slug");
+      const user = c.get("users");
+
+      if (!slugLesson) {
+        c.status(404);
+        return c.json({ message: "Slug não definido" });
+      }
+
+      const selectLesson = this.query.selectLessonSlug({ slug: slugLesson });
+
+      const inserLessonCompleted = this.query.inserLessonCompleted({
+        user_id: user.id,
+        lesson_id: selectLesson.id,
+      });
+
+      c.status(201);
+      return c.json({ message: "Aula completada" });
     },
   };
 }

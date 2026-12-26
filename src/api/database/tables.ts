@@ -44,6 +44,7 @@ export const tables = /*SQL */ `
         "user_id" INTEGER NOT NULL,
         "lesson_id" INTEGER NOT NULL,
         "creaated" TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE("lesson_id","user_id"),
         FOREIGN KEY ("user_id") REFERENCES "users" ("id"),
         FOREIGN KEY ("lesson_id") REFERENCES "lessons" ("id")
     )STRICT;
