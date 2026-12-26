@@ -117,5 +117,11 @@ export class LmsService {
       c.status(201);
       return c.json({ message: "Aula completada" });
     },
+    getCourses: async (c: Context) => {
+      const course = this.query.selectCourses();
+
+      c.status(200);
+      return c.json({ course });
+    },
   };
 }
