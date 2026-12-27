@@ -66,7 +66,7 @@ export class UserRepository {
       
     `,
       )
-      .get(value) as { password_hash: string };
+      .get(value) as { password_hash: string; id: number };
   }
   inserSession({
     sid_hash,
@@ -127,5 +127,36 @@ export class UserRepository {
     `,
       )
       .run(sid_hash);
+  }
+  insertNewPassword({
+    email,
+    password_new,
+  }: {
+    email: string;
+    password_new: string;
+  }) {
+    return this.db
+      .prepare(
+        /*SQL */ `
+    
+      UPDATE "users" SET "password_hash" = ?
+      WHERE "email" = ? 
+      
+    `,
+      )
+      .run(password_new, email);
+  }
+  revokedSessionOld({ email }: { email: string }) {
+    return this.db
+      .prepare(
+        /*SQL */ `
+      
+    
+      UPDATE "sessions" SET "revoked" = 1 FROM "users" AS "u"
+      WHERE "sessions"."user_id" = "u"."id" AND "u"."email" = ?
+      
+    `,
+      )
+      .run(email);
   }
 }

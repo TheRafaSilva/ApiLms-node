@@ -11,5 +11,13 @@ export class UserController {
     this.app.post("/auth/user", this.service.routes.postUser);
     this.app.post("/auth/login", this.service.routes.postLogin);
     this.app.get("/auth/session", this.service.routes.getLogin);
+    this.app.post(
+      "/auth/reset/password",
+      this.service.routes.postResetPassword,
+    );
+    this.app.post(
+      "/auth/revoked/session",
+      this.service.routes.postRevokedSession,
+    );
   }
 }

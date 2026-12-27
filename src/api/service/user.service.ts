@@ -38,8 +38,6 @@ export class UserService {
       const { email, password }: Record<string, string> = await c.req.json();
 
       const user = this.query.selectUserKey({ key: "email", value: email });
-
-      // console.log(selectUser);
       const isTruePass = this.pass.verify({
         hash: user.password_hash,
         pass: password,
@@ -64,6 +62,12 @@ export class UserService {
       const random = (await randomBytesSync(32)).toString("base64url");
       const hash = await new HashedLogin(random).sid_hash();
 
+      const revokedSession = this.query.revokedSessionOld({ email });
+      if (!revokedSession) {
+        c.status(500);
+        return c.json({ message: "Erro" });
+      }
+
       const insertSession = this.query.inserSession({
         sid_hash: hash,
         id: selectUser.id,
@@ -78,6 +82,60 @@ export class UserService {
       const user = c.get("users");
 
       return c.json({ user });
+    },
+    postResetPassword: async (c: Context) => {
+      const { password, new_password }: Record<string, any> =
+        await c.req.json();
+      const user = c.get("users");
+      const selectUser = this.query.selectUserKey({
+        key: "email",
+        value: user?.email,
+      });
+
+      if (!selectUser?.password_hash) {
+        c.status(401);
+        return c.json({ message: "Sessão inválida" });
+      }
+
+      const verifyPassword = await this.pass.verify({
+        hash: selectUser.password_hash,
+        pass: password,
+      });
+
+      if (!verifyPassword) {
+        c.status(404);
+        return c.json({ message: "Dados incorretos" });
+      }
+
+      const hashedPassword = await this.pass.hash(new_password);
+
+      const updatePassword = this.query.insertNewPassword({
+        email: user.email,
+        password_new: hashedPassword,
+      });
+
+      if (!updatePassword.changes) {
+        c.status(500);
+        return c.json({ message: "Erro ao resetar senha" });
+      }
+
+      c.status(200);
+      return c.json({ message: "Senha atualizada com sucesso" });
+    },
+    postRevokedSession: async (c: Context) => {
+      const users = c.get("users");
+
+      const revokedSession = this.query.revokedSession({
+        sid_hash: users.cookie,
+      });
+
+      if (!revokedSession) {
+        c.status(500);
+        return c.json({ message: "Erro ao revogar sessão" });
+      }
+
+      c.status(200);
+      return c.json({ message: "Revogada a sessão" });
     },
   };
 }
