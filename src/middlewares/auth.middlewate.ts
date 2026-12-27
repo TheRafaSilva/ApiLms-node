@@ -38,6 +38,7 @@ export async function AuthMiddleware(c: Context, next: Next) {
     name: session.name,
     email: session.email,
     role: session.role,
+    cookie: sessionHash,
   });
 
   await next();

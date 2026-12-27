@@ -15,5 +15,9 @@ export class UserController {
       "/auth/reset/password",
       this.service.routes.postResetPassword,
     );
+    this.app.post(
+      "/auth/revoked/session",
+      this.service.routes.postRevokedSession,
+    );
   }
 }

@@ -62,6 +62,12 @@ export class UserService {
       const random = (await randomBytesSync(32)).toString("base64url");
       const hash = await new HashedLogin(random).sid_hash();
 
+      const revokedSession = this.query.revokedSessionOld({ email });
+      if (!revokedSession) {
+        c.status(500);
+        return c.json({ message: "Erro" });
+      }
+
       const insertSession = this.query.inserSession({
         sid_hash: hash,
         id: selectUser.id,
@@ -115,6 +121,21 @@ export class UserService {
 
       c.status(200);
       return c.json({ message: "Senha atualizada com sucesso" });
+    },
+    postRevokedSession: async (c: Context) => {
+      const users = c.get("users");
+
+      const revokedSession = this.query.revokedSession({
+        sid_hash: users.cookie,
+      });
+
+      if (!revokedSession) {
+        c.status(500);
+        return c.json({ message: "Erro ao revogar sessão" });
+      }
+
+      c.status(200);
+      return c.json({ message: "Revogada a sessão" });
     },
   };
 }

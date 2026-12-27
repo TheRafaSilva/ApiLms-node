@@ -146,4 +146,17 @@ export class UserRepository {
       )
       .run(password_new, email);
   }
+  revokedSessionOld({ email }: { email: string }) {
+    return this.db
+      .prepare(
+        /*SQL */ `
+      
+    
+      UPDATE "sessions" SET "revoked" = 1 FROM "users" AS "u"
+      WHERE "sessions"."user_id" = "u"."id" AND "u"."email" = ?
+      
+    `,
+      )
+      .run(email);
+  }
 }
