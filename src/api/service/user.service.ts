@@ -62,6 +62,7 @@ export class UserService {
       const random = (await randomBytesSync(32)).toString("base64url");
       const hash = await new HashedLogin(random).sid_hash();
 
+      console.log(random);
       const revokedSession = this.query.revokedSessionOld({ email });
       if (!revokedSession) {
         c.status(500);
@@ -136,6 +137,44 @@ export class UserService {
 
       c.status(200);
       return c.json({ message: "Revogada a sessão" });
+    },
+    postSendEmail: async (c: Context) => {
+      const { email }: Record<string, any> = await c.req.json();
+
+      const selectUser = this.query.selectUserKey({
+        key: "email",
+        value: email,
+      });
+
+      if (!selectUser) {
+        c.status(404);
+        return c.json({ message: "Dados incorretos" });
+      }
+
+      c.status(200);
+      return c.json({ url: "http://localhost:3000/auth/forgot/password" });
+    },
+    postForgotPassword: async (c: Context) => {
+      const { email, new_password }: Record<string, any> = await c.req.json();
+
+      if (!email || !new_password) {
+        c.status(401);
+        return c.json({ message: "Dados incompletos" });
+      }
+
+      const hashPassword = await this.pass.hash(new_password);
+
+      const updatePassword = this.query.insertNewPassword({
+        email: email,
+        password_new: hashPassword,
+      });
+
+      if (!updatePassword.changes) {
+        c.status(500);
+        return c.json({ message: "Erro" });
+      }
+      c.status(200);
+      return c.json({ message: "Senha atualizada" });
     },
   };
 }
