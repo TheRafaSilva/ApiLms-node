@@ -19,5 +19,10 @@ export class UserController {
       "/auth/revoked/session",
       this.service.routes.postRevokedSession,
     );
+    this.app.post("/auth/send/email", this.service.routes.postSendEmail);
+    this.app.post(
+      "/auth/forgot/password",
+      this.service.routes.postForgotPassword,
+    );
   }
 }
