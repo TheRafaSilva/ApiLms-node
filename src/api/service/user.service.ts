@@ -88,6 +88,10 @@ export class UserService {
       const { password, new_password }: Record<string, any> =
         await c.req.json();
       const user = c.get("users");
+      if (!password || !new_password) {
+        c.status(401);
+        return c.json({ message: "Dados incompletos" });
+      }
       const selectUser = this.query.selectUserKey({
         key: "email",
         value: user?.email,
@@ -140,6 +144,11 @@ export class UserService {
     },
     postSendEmail: async (c: Context) => {
       const { email }: Record<string, any> = await c.req.json();
+
+      if (!email) {
+        c.status(401);
+        return c.json({ message: "Dados incompletos" });
+      }
 
       const selectUser = this.query.selectUserKey({
         key: "email",
