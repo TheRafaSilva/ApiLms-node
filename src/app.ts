@@ -6,6 +6,8 @@ import { AuthMiddleware } from "./middlewares/auth.middlewate.ts";
 import type { Context } from "hono/jsx";
 import { LmsRepository } from "./api/repository/lms.repository.ts";
 import { LmsController } from "./api/controller/lms.controller.ts";
+import { serveStatic } from "@hono/node-server/serve-static";
+import type { BlankEnv } from "hono/types";
 
 const app = new Hono();
 
@@ -20,6 +22,12 @@ app.use("/lms/lessons/completed/:courseSlug", AuthMiddleware);
 app.use("/auth/reset/password", AuthMiddleware);
 app.use("/auth/revoked/session", AuthMiddleware);
 app.use("/lms/certificates", AuthMiddleware);
+app.use("/static/*", serveStatic({ root: "./src/public" }));
+
+app.get("/", (c) => {
+  return c.redirect("./static/index.html");
+});
+
 new UserRepository(db);
 new LmsRepository(db);
 new UserController(app).routes();
