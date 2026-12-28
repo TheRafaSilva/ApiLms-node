@@ -19,6 +19,7 @@ app.use("/lms/courses", AuthMiddleware);
 app.use("/lms/lessons/completed/:courseSlug", AuthMiddleware);
 app.use("/auth/reset/password", AuthMiddleware);
 app.use("/auth/revoked/session", AuthMiddleware);
+app.use("/lms/certificates", AuthMiddleware);
 new UserRepository(db);
 new LmsRepository(db);
 new UserController(app).routes();

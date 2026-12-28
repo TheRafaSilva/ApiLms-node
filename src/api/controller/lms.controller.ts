@@ -21,5 +21,6 @@ export class LmsController {
       "/lms/lessons/completed/:courseSlug",
       this.service.routes.getCompletedLessons,
     );
+    this.app.get("/lms/certificates", this.service.routes.getCertificates);
   }
 }
