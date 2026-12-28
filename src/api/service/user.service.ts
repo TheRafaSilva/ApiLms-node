@@ -32,6 +32,7 @@ export class UserService {
         return c.json({ message: "Erro ao criar usuário" });
       }
 
+      c.status(201);
       return c.json({ message: "Usuário criado com sucesso" });
     },
     postLogin: async (c: Context) => {
