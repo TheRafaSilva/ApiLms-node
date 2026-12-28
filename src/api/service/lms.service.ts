@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 import { db } from "../database/database.ts";
 import { LmsRepository } from "../repository/lms.repository.ts";
+import { Certificate, randomUUID } from "node:crypto";
 
 export class LmsService {
   query = new LmsRepository(db);
@@ -113,6 +114,45 @@ export class LmsService {
         user_id: user.id,
         lesson_id: selectLesson.id,
       });
+
+      const selectLessonsCompleted = this.query.selectLessonsCompleted({
+        course_id: selectLesson.id,
+      });
+
+      const courseCompleted = this.query.selectCoursesSlug({
+        course_id: selectLesson.id,
+        user_id: user.id,
+      });
+
+      if (courseCompleted[0].completed === courseCompleted[0].lessons) {
+        const selectCertificate = this.query.selectCertificate({
+          user_id: user.id,
+          course_id: courseCompleted[0].id,
+        });
+        const randomHash = randomUUID().slice(0, 14).replaceAll("-", "");
+
+        if (selectCertificate?.id) {
+          c.status(200);
+          return c.json({
+            message: "Certificado disponivel",
+            certificates: selectCertificate.id,
+          });
+        }
+
+        const insertCertificate = this.query.insertCertificate({
+          id: randomHash,
+          course_id: courseCompleted[0].id,
+          user_id: user.id,
+        });
+
+        if (!insertCertificate.changes) {
+          c.status(409);
+          return c.json({ message: "Erro ao inserir certificado" });
+        }
+
+        c.status(201);
+        return c.json({ message: "Certificado gerado" });
+      }
 
       c.status(201);
       return c.json({ message: "Aula completada" });
