@@ -10,7 +10,10 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import type { BlankEnv } from "hono/types";
 
 const app = new Hono();
-
+app.get("/sign", serveStatic({ path: "./src/public/index.html" }));
+// Opa consegui andré eu não né a IA eu olhei
+// algumas respostar da ia do browser mas ela inventou muita coisa,
+// Coisa que nem tem no framework
 db;
 app.use("/auth/session", AuthMiddleware);
 app.use("/lms/course", AuthMiddleware);
@@ -22,11 +25,6 @@ app.use("/lms/lessons/completed/:courseSlug", AuthMiddleware);
 app.use("/auth/reset/password", AuthMiddleware);
 app.use("/auth/revoked/session", AuthMiddleware);
 app.use("/lms/certificates", AuthMiddleware);
-app.use("/static/*", serveStatic({ root: "./src/public" }));
-
-app.get("/", (c) => {
-  return c.redirect("./static/index.html");
-});
 
 new UserRepository(db);
 new LmsRepository(db);
