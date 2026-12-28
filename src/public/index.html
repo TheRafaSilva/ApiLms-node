@@ -8,4 +8,26 @@
   <body>
     <h1>Hello world</h1>
   </body>
+  <script>
+    async function dados() {
+      const response = await fetch("http://localhost:3000/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: "rafa@gmail.com",
+          password: "rafalinux123@",
+        }),
+      });
+      const dadosR = await response.json();
+      console.log(dadosR);
+      const authSession = await fetch("http://localhost:3000/auth/session", {
+        credentials: "include",
+      });
+      const se = await authSession.json();
+      console.log(se);
+    }
+    dados();
+  </script>
 </html>

@@ -2,8 +2,8 @@ import type { Context } from "hono";
 import { UserRepository } from "../repository/user.repository.ts";
 import { db } from "../database/database.ts";
 import { HashedLogin, randomBytesSync } from "../utils/createHash.ts";
-import { use } from "hono/jsx";
 import { PasswordCripted } from "../../utils/passwordCripted.ts";
+import { setCookie } from "hono/cookie";
 
 export class UserService {
   pass = new PasswordCripted();
@@ -62,6 +62,14 @@ export class UserService {
       const random = (await randomBytesSync(32)).toString("base64url");
       const hash = await new HashedLogin(random).sid_hash();
 
+      setCookie(c, "__sid", random, {
+        path: "/",
+        httpOnly: true,
+        secure: false,
+        sameSite: "Strict",
+        maxAge: 150000,
+      });
+
       console.log(random);
       const revokedSession = this.query.revokedSessionOld({ email });
       if (!revokedSession) {
@@ -82,7 +90,11 @@ export class UserService {
     getLogin: async (c: Context) => {
       const user = c.get("users");
 
-      return c.json({ user });
+      const dadosUsuario = {
+        nome: user.name,
+        email: user.email,
+      };
+      return c.json({ dadosUsuario });
     },
     postResetPassword: async (c: Context) => {
       const { password, new_password }: Record<string, any> =

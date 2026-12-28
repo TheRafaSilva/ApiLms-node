@@ -3,11 +3,9 @@ import { UserController } from "./api/controller/user.controller.ts";
 import { db } from "./api/database/database.ts";
 import { UserRepository } from "./api/repository/user.repository.ts";
 import { AuthMiddleware } from "./middlewares/auth.middlewate.ts";
-import type { Context } from "hono/jsx";
 import { LmsRepository } from "./api/repository/lms.repository.ts";
 import { LmsController } from "./api/controller/lms.controller.ts";
 import { serveStatic } from "@hono/node-server/serve-static";
-import type { BlankEnv } from "hono/types";
 
 const app = new Hono();
 app.get("/sign", serveStatic({ path: "./src/public/index.html" }));

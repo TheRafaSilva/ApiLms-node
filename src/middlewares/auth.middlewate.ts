@@ -7,6 +7,7 @@ const queery = new UserRepository(db);
 export async function AuthMiddleware(c: Context, next: Next) {
   const cookie = c.req.header("Cookie")?.replace("__sid=", "").split(";");
 
+  console.log(cookie);
   if (!cookie) {
     c.status(403);
     return c.json({ message: "Sessão invalida" });
