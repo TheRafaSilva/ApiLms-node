@@ -240,4 +240,18 @@ export class LmsRepository {
       )
       .get(user_id, course_id) as { id: string };
   }
+  selectCertificatesUserId({ user_id }: { user_id: number }) {
+    return this.db
+      .prepare(
+        /*SQL */ `
+    
+      SELECT "c"."id","courses"."name","courses"."description","courses"."hours" FROM "certificates" AS "c" INNER JOIN "courses" 
+      ON "c"."course_id" = "courses"."id" WHERE "c"."user_id"  = ?
+      
+    `,
+      )
+      .all(user_id) as
+      | { name: string; description: string; id: string; hours: number }[]
+      | undefined;
+  }
 }

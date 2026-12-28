@@ -203,5 +203,20 @@ export class LmsService {
       c.status(200);
       return c.json({ completed });
     },
+    getCertificates: async (c: Context) => {
+      const user = c.get("users");
+
+      const certificates = this.query.selectCertificatesUserId({
+        user_id: user.id,
+      });
+
+      if (!certificates) {
+        c.status(404);
+        return c.json({ message: "Nenhum certificado disponivel" });
+      }
+
+      c.status(201);
+      return c.json({ certificates });
+    },
   };
 }
