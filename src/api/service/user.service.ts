@@ -63,6 +63,7 @@ export class UserService {
       const random = (await randomBytesSync(32)).toString("base64url");
       const hash = await new HashedLogin(random).sid_hash();
 
+      console.log(random);
       setCookie(c, "__sid", random, {
         path: "/",
         httpOnly: true,

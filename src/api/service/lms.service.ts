@@ -70,7 +70,7 @@ export class LmsService {
 
       const courseSelect = this.query.selectCourseSlug({ slug: slugCourse });
 
-      if (!courseSelect.id) {
+      if (!courseSelect?.id) {
         c.status(404);
         return c.json({ message: "Curso não encontrado" });
       }
@@ -91,7 +91,7 @@ export class LmsService {
         free,
       });
 
-      if (!insertLesson.changes) {
+      if (!insertLesson?.changes) {
         c.status(500);
         return c.json({ message: "Erro ao postar aula" });
       }
@@ -109,6 +109,11 @@ export class LmsService {
       }
 
       const selectLesson = this.query.selectLessonSlug({ slug: slugLesson });
+
+      if (!selectLesson?.id) {
+        c.status(404);
+        return c.json({ message: "Lesson não encontrada" });
+      }
 
       const inserLessonCompleted = this.query.inserLessonCompleted({
         user_id: user.id,
