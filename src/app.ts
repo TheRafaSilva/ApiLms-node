@@ -7,6 +7,7 @@ import { LmsRepository } from "./api/repository/lms.repository.ts";
 import { LmsController } from "./api/controller/lms.controller.ts";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { UtilsMiddlewaresGlobal } from "./api/utilsMiddlewares/util.middlewares.ts";
+import { UploadController } from "./api/controller/upload.controller.ts";
 
 const app = new Hono();
 app.get("/sign", serveStatic({ path: "./src/public/index.html" }));
@@ -20,6 +21,7 @@ new LmsController(app).middlewares();
 new UserController(app).middlewares();
 new UserRepository(db);
 new LmsRepository(db);
+new UploadController(app).routes();
 new UserController(app).routes();
 new LmsController(app).routes();
 

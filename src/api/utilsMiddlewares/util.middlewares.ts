@@ -30,7 +30,10 @@ export class UtilsMiddlewaresGlobal {
     );
     this.app.use("*", async (c, next) => {
       const headerContentType = c.req.header("Content-Type");
-      if (headerContentType !== "application/json") {
+      if (
+        headerContentType !== "application/json" &&
+        !headerContentType?.includes("multipart/form-data;")
+      ) {
         c.status(401);
         return c.json({ message: "Use content-type application/json" });
       }
