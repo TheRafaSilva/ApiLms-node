@@ -1,6 +1,7 @@
 import type { Hono } from "hono";
 import { LmsService } from "../service/lms.service.ts";
 import { AuthMiddleware } from "../../middlewares/auth.middlewate.ts";
+import { bodyLimit } from "hono/body-limit";
 
 export class LmsController {
   app: Hono;
@@ -10,11 +11,35 @@ export class LmsController {
   }
 
   routes() {
-    this.app.post("/lms/course", this.service.routes.postCourse);
-    this.app.post("/lms/lesson/:slug", this.service.routes.postLesson);
+    this.app.post(
+      "/lms/course",
+      this.service.routes.postCourse,
+      bodyLimit({
+        maxSize: 100 * 1024,
+        onError: (c) => {
+          return c.json({ message: "Excedeu o tamanho do corpo" });
+        },
+      }),
+    );
+    this.app.post(
+      "/lms/lesson/:slug",
+      this.service.routes.postLesson,
+      bodyLimit({
+        maxSize: 100 * 1024,
+        onError: (c) => {
+          return c.json({ message: "Excedeu o tamanho do corpo" });
+        },
+      }),
+    );
     this.app.post(
       "/lms/lesson/completed/:slug",
       this.service.routes.postCompleteLesson,
+      bodyLimit({
+        maxSize: 100 * 1024,
+        onError: (c) => {
+          return c.json({ message: "Excedeu o tamanho do corpo" });
+        },
+      }),
     );
     this.app.get("/lms/lessons/:courseSlug", this.service.routes.getLessons);
     this.app.get("/lms/courses", this.service.routes.getCourses);
