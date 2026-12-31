@@ -254,4 +254,21 @@ export class LmsRepository {
       | { name: string; description: string; id: string; hours: number }[]
       | undefined;
   }
+  insertUpdateVideoLesson({
+    videoName,
+    lesson_slug,
+  }: {
+    videoName: string;
+    lesson_slug: string;
+  }) {
+    return this.db
+      .prepare(
+        /*SQL */ `
+    
+      UPDATE  "lessons" SET "video" =  ? WHERE "slug" = ?
+      
+    `,
+      )
+      .run(videoName, lesson_slug);
+  }
 }

@@ -7,27 +7,52 @@
   </head>
   <body>
     <h1>Hello world</h1>
+
+    <input type="file" name="file" id="file" />
+    <button id="enviar">Enviar</button>
   </body>
   <script>
-    async function dados() {
-      const response = await fetch("http://localhost:3000/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+    const elementBtn = document.getElementById("enviar");
+    const file = document.getElementById("file");
+    const data = new FormData();
+    data.append("file", file.files[0]);
+    async function enviarFile() {
+      const response = await fetch(
+        "http://localhost:3000/upload/apresentacao-curso-front-end",
+        {
+          method: "POST",
+
+          body: data,
         },
-        body: JSON.stringify({
-          email: "rafa@gmail.com",
-          password: "rafalinux123@",
-        }),
-      });
+      );
+      console.log(file.files[0]);
       const dadosR = await response.json();
       console.log(dadosR);
-      const authSession = await fetch("http://localhost:3000/auth/session", {
-        credentials: "include",
-      });
-      const se = await authSession.json();
-      console.log(se);
     }
-    dados();
+
+    elementBtn.addEventListener("click", async () => {
+      await enviarFile();
+    });
+
+    // async function dados() {
+    //   const response = await fetch("http://localhost:3000/auth/login", {
+    //     method: "POST",
+    //     headers: {
+    //       "Content-Type": "application/json",
+    //     },
+    //     body: JSON.stringify({
+    //       email: "rafa@gmail.com",
+    //       password: "rafalinux123@",
+    //     }),
+    //   });
+    //   const dadosR = await response.json();
+    //   console.log(dadosR);
+    //   const authSession = await fetch("http://localhost:3000/auth/session", {
+    //     credentials: "include",
+    //   });
+    //   const se = await authSession.json();
+    //   console.log(se);
+    // }
+    // dados();
   </script>
 </html>
