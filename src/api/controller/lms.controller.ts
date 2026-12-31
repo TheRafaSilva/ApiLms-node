@@ -1,5 +1,6 @@
 import type { Hono } from "hono";
 import { LmsService } from "../service/lms.service.ts";
+import { AuthMiddleware } from "../../middlewares/auth.middlewate.ts";
 
 export class LmsController {
   app: Hono;
@@ -22,5 +23,14 @@ export class LmsController {
       this.service.routes.getCompletedLessons,
     );
     this.app.get("/lms/certificates", this.service.routes.getCertificates);
+  }
+  middlewares() {
+    this.app.use("/lms/course", AuthMiddleware);
+    this.app.use("/lms/lesson/:slug", AuthMiddleware);
+    this.app.use("/lms/lesson/completed/:slug", AuthMiddleware);
+    this.app.use("/lms/lessons/:courseSlug", AuthMiddleware);
+    this.app.use("/lms/courses", AuthMiddleware);
+    this.app.use("/lms/lessons/completed/:courseSlug", AuthMiddleware);
+    this.app.use("/lms/certificates", AuthMiddleware);
   }
 }

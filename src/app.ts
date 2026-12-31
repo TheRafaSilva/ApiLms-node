@@ -13,17 +13,9 @@ app.get("/sign", serveStatic({ path: "./src/public/index.html" }));
 // algumas respostar da ia do browser mas ela inventou muita coisa,
 // Coisa que nem tem no framework
 db;
-app.use("/auth/session", AuthMiddleware);
-app.use("/lms/course", AuthMiddleware);
-app.use("/lms/lesson/:slug", AuthMiddleware);
-app.use("/lms/lesson/completed/:slug", AuthMiddleware);
-app.use("/lms/lessons/:courseSlug", AuthMiddleware);
-app.use("/lms/courses", AuthMiddleware);
-app.use("/lms/lessons/completed/:courseSlug", AuthMiddleware);
-app.use("/auth/reset/password", AuthMiddleware);
-app.use("/auth/revoked/session", AuthMiddleware);
-app.use("/lms/certificates", AuthMiddleware);
 
+new LmsController(app).middlewares();
+new UserController(app).middlewares();
 new UserRepository(db);
 new LmsRepository(db);
 new UserController(app).routes();
