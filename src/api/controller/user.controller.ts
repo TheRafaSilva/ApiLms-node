@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { UserService } from "../service/user.service.ts";
+import { AuthMiddleware } from "../../middlewares/auth.middlewate.ts";
 export class UserController {
   app: Hono;
   service = new UserService();
@@ -24,5 +25,10 @@ export class UserController {
       "/auth/forgot/password",
       this.service.routes.postForgotPassword,
     );
+  }
+  middlewares() {
+    this.app.use("/auth/session", AuthMiddleware);
+    this.app.use("/auth/revoked/session", AuthMiddleware);
+    this.app.use("/auth/reset/password", AuthMiddleware);
   }
 }
