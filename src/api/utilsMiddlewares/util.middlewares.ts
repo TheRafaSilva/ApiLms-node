@@ -1,4 +1,6 @@
+import { getConnInfo } from "@hono/node-server/conninfo";
 import type { Hono } from "hono";
+import { rateLimiter } from "hono-rate-limiter";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 
@@ -35,5 +37,15 @@ export class UtilsMiddlewaresGlobal {
 
       await next();
     });
+    this.app.use(
+      rateLimiter({
+        windowMs: 15 * 60 * 1000,
+        limit: 30,
+        keyGenerator: (c) =>
+          c.req.header("x-forwarded-for") ??
+          getConnInfo(c).remote.address ??
+          "",
+      }),
+    );
   }
 }
