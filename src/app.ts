@@ -6,6 +6,7 @@ import { AuthMiddleware } from "./middlewares/auth.middlewate.ts";
 import { LmsRepository } from "./api/repository/lms.repository.ts";
 import { LmsController } from "./api/controller/lms.controller.ts";
 import { serveStatic } from "@hono/node-server/serve-static";
+import { UtilsMiddlewaresGlobal } from "./api/utilsMiddlewares/util.middlewares.ts";
 
 const app = new Hono();
 app.get("/sign", serveStatic({ path: "./src/public/index.html" }));
@@ -14,6 +15,7 @@ app.get("/sign", serveStatic({ path: "./src/public/index.html" }));
 // Coisa que nem tem no framework
 db;
 
+new UtilsMiddlewaresGlobal(app).middlewaresGlobals();
 new LmsController(app).middlewares();
 new UserController(app).middlewares();
 new UserRepository(db);
