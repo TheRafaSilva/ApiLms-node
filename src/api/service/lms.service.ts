@@ -2,16 +2,30 @@ import type { Context } from "hono";
 import { db } from "../database/database.ts";
 import { LmsRepository } from "../repository/lms.repository.ts";
 import { Certificate, randomUUID } from "node:crypto";
+import { validatorType } from "../../utils/validate.ts";
 
 export class LmsService {
   query = new LmsRepository(db);
+  validate = new validatorType();
 
   routes = {
     postCourse: async (c: Context) => {
-      const { slug, name, description, lessons, hours }: Record<string, any> =
+      let { slug, name, description, lessons, hours }: Record<string, any> =
         await c.req.json();
 
-      if (!slug || !name || !lessons || !description || !hours) {
+      const slugIsValid = this.validate.isSlug(slug);
+      const nameIsString = this.validate.isString(name);
+      const descriptionIsString = this.validate.isString(description);
+      const lessonsIsNumber = this.validate.isString(lessons);
+      const hoursIsNumber = this.validate.isString(hours);
+
+      if (
+        !slugIsValid ||
+        !nameIsString ||
+        !lessonsIsNumber ||
+        !descriptionIsString ||
+        !hoursIsNumber
+      ) {
         c.status(409);
         return c.json({ message: "Dados inválidos" });
       }
@@ -23,7 +37,7 @@ export class LmsService {
         return c.json({ message: "Sem permissão" });
       }
 
-      const selectCourse = this.query.selectCourseSlug({ slug });
+      const selectCourse = this.query.selectCourseSlug({ slug: slugIsValid });
 
       if (selectCourse?.slug) {
         c.status(409);
@@ -31,11 +45,11 @@ export class LmsService {
       }
 
       const changes = this.query.inserCourse({
-        slug,
-        name,
-        description,
-        lessons,
-        hours,
+        slug: slugIsValid,
+        name: nameIsString,
+        description: descriptionIsString,
+        lessons: lessonsIsNumber,
+        hours: hoursIsNumber,
       });
 
       if (!changes) {
@@ -52,6 +66,23 @@ export class LmsService {
         await c.req.json();
       const slugCourse = c.req.param("slug");
 
+      const isSlug = this.validate.isSlug(slug);
+      const isNameString = this.validate.isString(name);
+      const isDescriptionString = this.validate.isString(description);
+      const isSecondsNumber = this.validate.isNumber(seconds);
+      const isFreeNumber = this.validate.isNumber(free);
+
+      if (
+        !isSlug ||
+        !isNameString ||
+        !isDescriptionString ||
+        !isSecondsNumber ||
+        !isFreeNumber
+      ) {
+        c.status(400);
+        return c.json({ message: "Dados inválidos" });
+      }
+
       if (!slugCourse) {
         c.status(404);
         return c.json({ message: "Slug não definido" });
@@ -63,7 +94,7 @@ export class LmsService {
         return c.json({ message: "Usuário não possui autorização" });
       }
 
-      if (free !== 0 && free !== 1) {
+      if (isFreeNumber !== 0 && isFreeNumber !== 1) {
         c.status(500);
         return c.json({ message: "O campo free dece ser 0 ou 1" });
       }
@@ -75,7 +106,7 @@ export class LmsService {
         return c.json({ message: "Curso não encontrado" });
       }
 
-      const selectLesson = this.query.selectLesson({ slugLesson: slug });
+      const selectLesson = this.query.selectLesson({ slugLesson: isSlug });
 
       if (selectLesson?.slug) {
         c.status(409);
@@ -83,12 +114,12 @@ export class LmsService {
       }
 
       const insertLesson = this.query.inserLesson({
-        slug,
-        name,
-        description,
+        slug: isSlug,
+        name: isNameString,
+        description: isDescriptionString,
         lesson_id: courseSelect.id,
-        seconds,
-        free,
+        seconds: isSecondsNumber,
+        free: isFreeNumber,
       });
 
       if (!insertLesson?.changes) {
